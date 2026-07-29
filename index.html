@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <link rel="stylesheet" href="./assets/uni.bfab27e7.css">
+
+    <meta charset="UTF-8" />
+    <script>
+      // 修复：TypeError: Cannot assign to read only property '_' of object '#<Object>'
+      // 根因：Vue 3 runtime-core 的 initSlots 调用 def(children, "_", type)，
+      // def 默认 writable:false，使 slot 对象的 _ 属性不可写，
+      // 之后 normalizeChildren 尝试 children._ = 1 触发只读错误。
+      // 修复：必须在任何模块（含 Vue runtime）加载前拦截 Object.defineProperty，
+      // 否则 Vue 顶部 var e=Object.defineProperty 会缓存原始引用而绕过 patch。
+      (function () {
+        var orig = Object.defineProperty;
+        Object.defineProperty = function (obj, prop, desc) {
+          if (
+            prop === '_' &&
+            obj &&
+            typeof obj === 'object' &&
+            'default' in obj &&
+            desc &&
+            'value' in desc &&
+            desc.get === undefined &&
+            desc.set === undefined
+          ) {
+            desc.writable = true;
+          }
+          return orig.call(this, obj, prop, desc);
+        };
+      })();
+    </script>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>康普茶助手</title>
+    <link rel="icon" href="./assets/192x192-DphCua2Y.png" />
+    <link rel="apple-touch-icon" href="./assets/192x192-DphCua2Y.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="康普茶助手" />
+    <meta name="theme-color" content="#5A7D5E" />
+    <script>
+      var coverSupport =
+        'CSS' in window &&
+        typeof CSS.supports === 'function' &&
+        (CSS.supports('top: env(a)') || CSS.supports('top: constant(a)'))
+      document.write(
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no' +
+          (coverSupport ? ', viewport-fit=cover' : '') +
+          '" />'
+      )
+    </script>
+    <script type="module" crossorigin src="./assets/index-cyYhRpCb.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BiA7ryfp.css">
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function (e) {
+            console.warn('SW 注册失败:', e);
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
